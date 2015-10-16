@@ -182,7 +182,17 @@ angular.module('<CLASS_MODULE_NAME>',
                          });
                     },
                     removeReferences: function() {
-
+                        // Only add this line if this is a subclass
+                        arguments.callee.$.removeReferences.call(this);
+        
+                        // Set all source properties to null
+                        this.<SOURCE_RELATIONSHIP_NAME> = null;
+        
+                        // Do this for all target relationships
+                        for (var i = this.<TARGET_RELATIONSHIP_NAME>.length - 1; i >=0; i--) {
+                            var o = this.<TARGET_RELATIONSHIP_NAME[i];
+                            o.<REVERSE_RELATIONSHIP_NAME> = null;
+                        }
                     },
 
                     toClassPair: function() {
@@ -193,10 +203,23 @@ angular.module('<CLASS_MODULE_NAME>',
                         var o = {};
                         o.ID = this.ID;
                         o.cn= this.cn;
-                        o.color = this.color;
-                        return o;
+                        // Do this for all primitive properties
+                        o.<PROPERTY_NAME> = this.<PROPERTY_NAME>;
+                        // Do this for all source relationships
+                        o.<SOURCE_RELATIONSHIP_NAME> = this.<SOURCE_RELATIONSHIP_NAME> != null ? 
+                            this.<SOURCE_RELATIONSHIP_NAME>.toClassPair() : null;
+                        // Do this for all target relationships
+                       o.<TARGET_RELATIONSHIP_NAME> = [];
+                       for (var i = 0; i < this.<TARGET_RELATIONSHIP_NAME>.length; i++) {
+                           var entity = this.<TARGET_RELATIONSHIP_NAME>[i];
+                           o.<TARGET_RELATIONSHIP_NAME>.push(entity.toClassPair());
+                       }
+                       return o;
                     },
 
+                    /*********************************************
+                     * Start Boilerplate
+                     */
                     save: function(callback) {
                         if (this.ID == null) {
                             this.api.createObject(this.toObject(),callback);
@@ -219,27 +242,29 @@ angular.module('<CLASS_MODULE_NAME>',
                         }
                     }
                 });
+                /*
+                 * End Boilerplate
+                 *************************************************/
 
                 // Define static variables and functions
-                Block.prototype._all = [];
-                Block.prototype._allIsLoaded = false;
+                <SHORT_CLASS_NAME>.prototype._all = [];
+                <SHORT_CLASS_NAME>.prototype._allIsLoaded = false;
 
-                Object.defineProperty(Block.prototype, "all", {
+                Object.defineProperty(<SHORT_CLASS_NAME>.prototype, "all", {
                     get: function() {
-                        if(!Block.prototype._allIsLoaded){
-                            Block.prototype._allIsLoaded = true;
-                            this.api.getAllByName("io.activestack.helloworld.model.Block", function(result){
+                        if(!<SHORT_CLASS_NAME>.prototype._allIsLoaded){
+                            <SHORT_CLASS_NAME>.prototype._allIsLoaded = true;
+                            this.api.getAllByName("<FULL_CLASS_NAME>", function(result){
                             });
                         }
 
-                        return Block.prototype._all;
+                        return <SHORT_CLASS_NAME>.prototype._all;
                     },
 
                     enumerable: true
                 });
 
-                return Block;
+                return <SHORT_CLASS_NAME>;
             });
     });
-
 ```
